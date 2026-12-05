@@ -311,3 +311,128 @@ class ClientScriptTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WriteSeamTests(unittest.TestCase):
+    """WRITE-SEAM.md: POST reaches an add-on only with write_routes, the owner's flag and every check."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db = Store(Path(self.temp.name) / 'history.sqlite3')
+        self.targets = []
+        router = APIRouter()
+
+        @router.post('/write/apply')
+        def apply():
+            return {'applied': True}
+
+        @router.post('/other')
+        def other():
+            return {'other': True}
+
+        targets = self.targets
+
+        class Writer:
+            write_routes = True
+            def routes(self):
+                return router
+            def on_router(self, target):
+                targets.append(target)
+
+        class Reader:
+            def routes(self):
+                return router
+
+        self.make = lambda: AddonManager([('writer', Writer()), ('reader', Reader())])
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def client(self, mode='demo', **cfg):
+        config = {'mode': mode, 'poll_seconds': 60, 'host': '192.168.1.1', 'username': 'root',
+                  'identity_file': '/secret/key', **cfg}
+        if mode == 'live':
+            config['collect_firewall'] = config['collect_dhcp'] = False
+            return TestClient(create_app(config, self.db, collector=lambda c: (_ for _ in ()).throw(RuntimeError('offline')),
+                                         addons=self.make()), base_url=LOCAL)
+        return TestClient(create_app(config, self.db, addons=self.make()), base_url=LOCAL)
+
+    def good(self, c, **override):
+        headers = {'origin': LOCAL, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin',
+                   'x-cf-write-token': c.get('/api/write-token').json()['token']}
+        headers.update(override)
+        return {k: v for k, v in headers.items() if v is not None}
+
+    def test_flag_off_is_read_only_and_hides_token(self):
+        with self.client() as c:
+            self.assertEqual(c.get('/api/write-token').status_code, 404)
+            r = c.post('/api/addon/writer/write/apply', json={}, headers={'origin': LOCAL})
+            self.assertEqual(r.status_code, 405)
+            listed = {a['name']: a for a in c.get('/api/addons').json()['addons']}
+        self.assertTrue(listed['writer']['writes'])
+        self.assertFalse(listed['reader']['writes'])
+
+    def test_correct_post_reaches_the_addon(self):
+        with self.client(allow_addon_writes=True) as c:
+            r = c.post('/api/addon/writer/write/apply', json={}, headers=self.good(c))
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json(), {'applied': True})
+            r = c.post('/api/addon/writer/write/apply', json={},
+                       headers=self.good(c, **{'content-type': 'application/json; charset=utf-8'}))
+            self.assertEqual(r.status_code, 200)
+            r = c.post('/api/addon/writer/write/apply', json={}, headers=self.good(c, **{'sec-fetch-site': None}))
+            self.assertEqual(r.status_code, 200)
+
+    def test_missing_or_wrong_checks_are_refused(self):
+        bad = [{'x-cf-write-token': None}, {'x-cf-write-token': 'wrong'}, {'origin': None},
+               {'origin': 'https://evil.example'}, {'origin': 'http://127.0.0.1:9999'},
+               {'sec-fetch-site': 'cross-site'}, {'sec-fetch-site': 'same-site'},
+               {'content-type': 'text/plain'}, {'content-type': 'application/x-www-form-urlencoded'}]
+        with self.client(allow_addon_writes=True) as c:
+            for override in bad:
+                with self.subTest(override=override):
+                    r = c.post('/api/addon/writer/write/apply', content=b'{}', headers=self.good(c, **override))
+                    self.assertEqual(r.status_code, 403)
+                    self.assertEqual(r.json(), {'detail': 'Write not allowed'})
+
+    def test_only_write_paths_of_writing_addons_and_only_post(self):
+        with self.client(allow_addon_writes=True) as c:
+            h = self.good(c)
+            for path in ('/api/addon/writer/other', '/api/addon/reader/write/apply', '/api/dashboard',
+                         '/api/addon/writer/write/../other', '/api/addon/writer/write/', '/api/addon/nobody/write/x'):
+                with self.subTest(path=path):
+                    self.assertEqual(c.post(path, json={}, headers=h).status_code, 405)
+            for method in ('put', 'delete', 'patch'):
+                with self.subTest(method=method):
+                    self.assertEqual(getattr(c, method)('/api/addon/writer/write/apply', headers=h).status_code, 405)
+
+    def test_token_is_per_process(self):
+        with self.client(allow_addon_writes=True) as c:
+            first = c.get('/api/write-token').json()['token']
+        with self.client(allow_addon_writes=True) as c:
+            self.assertNotEqual(first, c.get('/api/write-token').json()['token'])
+            self.assertGreaterEqual(len(first), 40)
+
+    def test_flag_must_be_exactly_true(self):
+        with self.client(allow_addon_writes='yes') as c:
+            self.assertEqual(c.get('/api/write-token').status_code, 404)
+
+    def test_on_router_gets_host_and_username_only_in_live_mode(self):
+        with self.client():
+            pass
+        self.assertEqual(self.targets, [])
+        with self.client(mode='live'):
+            pass
+        self.assertEqual(self.targets, [{'host': '192.168.1.1', 'username': 'root'}])
+
+    def test_settings_validates_the_flag(self):
+        from backend import collector
+        with tempfile.TemporaryDirectory() as root:
+            cfg_file = Path(root) / 'config.local.json'
+            with patch.object(collector, 'ROOT', Path(root)):
+                self.assertIs(collector.settings()['allow_addon_writes'], False)
+                cfg_file.write_text('{"allow_addon_writes": true}')
+                self.assertIs(collector.settings()['allow_addon_writes'], True)
+                cfg_file.write_text('{"allow_addon_writes": "true"}')
+                with self.assertRaisesRegex(ValueError, 'allow_addon_writes'):
+                    collector.settings()

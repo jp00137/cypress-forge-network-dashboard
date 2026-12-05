@@ -31,7 +31,7 @@ def settings():
     cfg = {'mode': 'demo', 'host': '192.168.1.1', 'username': 'root',
            'identity_file': '', 'poll_seconds': 60, 'retention_days': 7, 'collect_ports': False,
            'collect_firewall': False, 'firewall_seconds': 300,
-           'collect_dhcp': False, 'dhcp_seconds': 300, **cfg}
+           'collect_dhcp': False, 'dhcp_seconds': 300, 'allow_addon_writes': False, **cfg}
     if cfg['mode'] not in ('demo', 'live'):
         raise ValueError('mode must be demo or live')
     if not ipaddress.ip_address(cfg['host']).is_private:
@@ -48,6 +48,8 @@ def settings():
     if not isinstance(cfg['collect_dhcp'], bool):
         raise ValueError('collect_dhcp must be true or false')
     cfg['dhcp_seconds'] = max(300, min(3600, int(cfg['dhcp_seconds'])))
+    if not isinstance(cfg['allow_addon_writes'], bool):
+        raise ValueError('allow_addon_writes must be true or false')
     if cfg['identity_file'] and not Path(cfg['identity_file']).is_file():
         raise ValueError('SSH key file does not exist')
     return cfg
