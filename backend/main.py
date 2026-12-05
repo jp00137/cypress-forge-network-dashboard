@@ -1,6 +1,8 @@
 import asyncio
 import contextlib
+import hmac
 import logging
+import secrets
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +17,7 @@ from .dhcp import collect_dhcp
 from .addons import AddonManager
 
 log = logging.getLogger('cypress')
+ORIGINS = ('http://127.0.0.1:8765', 'http://localhost:8765')
 
 
 def ssh_detail(exc, cfg):
@@ -36,6 +39,9 @@ def create_app(config=None, store=None, collector=collect, firewall_collector=co
                  snapshot=None, failures=0)
     firewall_state = dict(verified=False, error=None, failures=0, last_attempt=None)
     dhcp_state = dict(verified=False, error=None, failures=0, last_attempt=None)
+    # Add-on writes (docs/WRITE-SEAM.md): off unless the owner sets allow_addon_writes.
+    allow_writes = cfg.get('allow_addon_writes', False) is True
+    write_token = secrets.token_urlsafe(32)
 
     async def poll_dhcp_once():
         dhcp_state['last_attempt'] = time.time()
@@ -110,6 +116,8 @@ def create_app(config=None, store=None, collector=collect, firewall_collector=co
         task = None
         firewall_task = None
         dhcp_task = None
+        if cfg['mode'] == 'live' and addons.addons:
+            addons.router(cfg)
         if cfg['mode'] == 'live':
             # Every start verifies all read permissions before the first observation is stored.
             task = asyncio.create_task(polling())
@@ -139,10 +147,16 @@ def create_app(config=None, store=None, collector=collect, firewall_collector=co
     async def local_only(request: Request, call_next):
         if request.client and request.client.host not in ('127.0.0.1', '::1', 'testclient'):
             return JSONResponse({'detail': 'Local access only'}, status_code=403)
-        if request.method not in ('GET', 'HEAD'):
-            return JSONResponse({'detail': 'Read-only service'}, status_code=405)
         origin = request.headers.get('origin')
-        if origin and origin not in ('http://127.0.0.1:8765', 'http://localhost:8765'):
+        if request.method not in ('GET', 'HEAD'):
+            if not (allow_writes and request.method == 'POST' and addons.writable(request.url.path)):
+                return JSONResponse({'detail': 'Read-only service'}, status_code=405)
+            content_type = request.headers.get('content-type', '').split(';')[0].strip().lower()
+            if (origin not in ORIGINS or request.headers.get('sec-fetch-site', 'same-origin') != 'same-origin'
+                    or content_type != 'application/json'
+                    or not hmac.compare_digest(request.headers.get('x-cf-write-token', '').encode(), write_token.encode())):
+                return JSONResponse({'detail': 'Write not allowed'}, status_code=403)
+        if origin and origin not in ORIGINS:
             return JSONResponse({'detail': 'Origin not allowed'}, status_code=403)
         response = await call_next(request)
         response.headers.update({'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
@@ -184,6 +198,12 @@ def create_app(config=None, store=None, collector=collect, firewall_collector=co
     @app.get('/api/addons')
     def addon_list():
         return dict(addons=addons.info())
+
+    @app.get('/api/write-token')
+    def write_token_route():
+        if not allow_writes:
+            return JSONResponse({'detail': 'Not Found'}, status_code=404)
+        return {'token': write_token}
 
     @app.get('/api/health')
     def health():

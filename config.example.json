@@ -9,5 +9,6 @@
   "collect_firewall": false,
   "firewall_seconds": 300,
   "collect_dhcp": false,
-  "dhcp_seconds": 300
+  "dhcp_seconds": 300,
+  "allow_addon_writes": false
 }

@@ -8,6 +8,8 @@ Every hook is optional:
     on_event(event)                  after each core event is committed
     routes()                         FastAPI APIRouter, mounted at /api/addon/<name>/
     static_dir()                     built frontend folder, served at /addon/<name>/
+    on_router(target)                once at startup in live mode: {"host", "username"}
+                                     of the configured router (never the key path)
 
 An add-on with a static_dir may also set ``client = "file.js"``: a module in that folder
 that core's dashboard page imports once (docs/THEME-SEAM.md), for example to override
@@ -15,6 +17,11 @@ the --cf-* colour tokens.
 
 Hooks get copies of core data, run with errors caught and counted, and can never
 stop collection. Add-on routes sit behind the same local-only middleware as core.
+
+An add-on that changes the router sets ``write_routes = True``. Its POST routes under
+/api/addon/<name>/write/ are then reachable, but only when the owner sets
+``allow_addon_writes`` in config.local.json, and only with the checks in main.py
+(docs/WRITE-SEAM.md). Core itself never writes to the router.
 """
 import copy
 import logging
@@ -24,8 +31,10 @@ from pathlib import Path
 
 GROUP = 'cypressforge.addons'
 NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,31}')
-HOOKS = ('on_snapshot', 'on_event', 'routes', 'static_dir')
+HOOKS = ('on_snapshot', 'on_event', 'routes', 'static_dir', 'on_router')
 CLIENT = re.compile(r'[A-Za-z0-9._-]+\.js')
+# No dots: a write path can never contain '..'.
+WRITE_PATH = re.compile(r'/api/addon/([a-z0-9][a-z0-9_-]{0,31})/write/[A-Za-z0-9_/-]{1,200}')
 
 log = logging.getLogger('cypress.addons')
 
@@ -39,6 +48,7 @@ class Addon:
         self.api = None
         self.ui = None
         self.client = None
+        self.writes = False
 
     def has(self, hook):
         return callable(getattr(self.obj, hook, None))
@@ -59,7 +69,7 @@ class Addon:
                     title=str(getattr(self.obj, 'title', self.name)),
                     version=str(getattr(self.obj, 'version', '') or ''),
                     hooks=[h for h in HOOKS if self.has(h)],
-                    api=self.api, ui=self.ui, client=self.client,
+                    api=self.api, ui=self.ui, client=self.client, writes=self.writes,
                     errors=self.errors, last_error=self.last_error)
 
 
@@ -107,6 +117,17 @@ class AddonManager:
             if addon.has('on_event'):
                 addon.call('on_event', dict(event))
 
+    def router(self, target):
+        """Tell add-ons which router core reads: host and username only."""
+        for addon in self.addons:
+            if addon.has('on_router'):
+                addon.call('on_router', dict(host=str(target.get('host', '')), username=str(target.get('username', ''))))
+
+    def writable(self, path):
+        """True for /api/addon/<name>/write/... of a mounted add-on with write_routes."""
+        match = WRITE_PATH.fullmatch(path)
+        return bool(match) and any(a.name == match.group(1) and a.writes for a in self.addons)
+
     def mount(self, app):
         """Mount add-on API routers and static UIs. Bad parts are skipped, not fatal."""
         from fastapi import APIRouter
@@ -118,6 +139,7 @@ class AddonManager:
                     try:
                         app.include_router(router, prefix=f'/api/addon/{addon.name}')
                         addon.api = f'/api/addon/{addon.name}/'
+                        addon.writes = getattr(addon.obj, 'write_routes', False) is True
                     except Exception as exc:
                         addon.errors += 1
                         addon.last_error = f'routes: {type(exc).__name__}'
