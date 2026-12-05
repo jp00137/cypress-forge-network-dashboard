@@ -69,8 +69,10 @@ A generic add-on loader that any add-on, paid or free, can use. Proposed new fil
     | `--cf-line-2` | stronger borders |
     | `--cf-text` | body text |
     | `--cf-muted` | secondary text |
-    | `--cf-accent` | links, focus ring, active nav, and the RX line; every teal tint is derived from it |
-    | `--cf-accent-2` | second series (the TX line) |
+    | `--cf-accent` | links, focus ring, active nav (Ember orange by default); every accent tint is derived from it |
+    | `--cf-accent-2` | second signal colour (TX tiles and icons) |
+    | `--cf-series-1` | first chart series (the RX line and sparkline); added in 0.5.0 |
+    | `--cf-series-2` | second chart series (the TX line and sparkline); added in 0.5.0 |
     | `--cf-accent-soft` | accent backgrounds |
     | `--cf-on-accent` | text on the accent |
     | `--cf-ok` | healthy status |
@@ -80,7 +82,8 @@ A generic add-on loader that any add-on, paid or free, can use. Proposed new fil
 
   - The contract names are aliases of a 12-step neutral scale, `--cf-n0` (darkest) to `--cf-n11` (brightest). Core's
     styles use the scale directly, so a full background theme overrides `--cf-n0` to `--cf-n11`.
-  - An accent theme overrides `--cf-accent`, and optionally `--cf-accent-2` and `--cf-ok`. Tints follow through
+  - An accent theme overrides `--cf-accent`, and optionally `--cf-accent-2`, `--cf-ok` and the chart series
+    `--cf-series-1` and `--cf-series-2` (pick series steps at OKLCH lightness 0.48–0.70 so lines read on the panel). Tints follow through
     `color-mix(in oklab, …)`.
   - `color-mix` needs Chromium 111+, Firefox 113+ or Safari 16.2+.
 - **Timing:** core paints its default colours first. An add-on's override applies once its client has loaded, because
