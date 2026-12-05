@@ -1,1 +1,20 @@
-.socket[data-link=up] .socket-leds i{background:color-mix(in oklab, var(--cf-ok) 97%, var(--cf-n0));box-shadow:0 0 5px color-mix(in oklab, color-mix(in oklab, var(--cf-ok) 97%, var(--cf-n0)) 38%, transparent)}.socket[data-link=down] .socket-leds i{background:color-mix(in oklab, var(--cf-n0) 35%, var(--cf-n5))}.socket[data-link=unknown] .socket-leds i{background:color-mix(in oklab, var(--cf-n1) 35%, var(--cf-n10))}.socket{min-height:145px}.firewall-list{padding:0 22px 22px}.firewall-item{border:1px solid var(--cf-n4);border-radius:7px;margin-bottom:10px;padding:13px 15px;background:color-mix(in oklab, var(--cf-n0) 55%, var(--cf-n2))}.firewall-item summary{display:flex;align-items:center;gap:12px;cursor:pointer;flex-wrap:wrap;line-height:1.8}.firewall-item summary b{font-size:12px;font-weight:550;overflow-wrap:anywhere}.firewall-item summary .badge{margin-left:auto}.firewall-item p{font-size:11px;line-height:1.8}.panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto;padding:15px;background:var(--cf-n0);border:1px solid color-mix(in oklab, var(--cf-n0) 15%, var(--cf-n4));border-radius:6px;color:color-mix(in oklab, var(--cf-n3) 10%, var(--cf-n10));font:11px/1.8 Consolas,monospace}.firewall-list>.padded{padding-left:0;font-size:11px}.panel h3{font-size:12px;color:var(--cf-n10)}.tools-row .button:disabled{cursor:default}.hardware-wrap .socket small{max-width:80px;font-size:7px}
+/* Port LEDs, firewall and DHCP views. Colours come from the cf-tokens block in style.css. */
+.socket[data-link=up] .socket-leds i{background:var(--cf-ok);box-shadow:0 0 6px color-mix(in oklab,var(--cf-ok) 55%,transparent)}
+.socket[data-link=down] .socket-leds i{background:var(--cf-n4)}
+.socket[data-link=unknown] .socket-leds i{background:var(--cf-n7)}
+
+.firewall-list{padding:0 20px 20px}
+.firewall-item{border:1px solid var(--cf-line);border-radius:11px;margin-bottom:8px;padding:12px 15px;background:var(--cf-panel-2);transition:border-color .12s}
+.firewall-item:hover{border-color:var(--cf-line-2)}
+.firewall-item[open]{border-color:var(--cf-line-2)}
+.firewall-item summary{display:flex;align-items:center;gap:12px;cursor:pointer;flex-wrap:wrap;line-height:1.6;list-style:none}
+.firewall-item summary::-webkit-details-marker{display:none}
+.firewall-item summary::before{content:'';width:7px;height:7px;flex:none;border-right:1.5px solid var(--cf-n8);border-bottom:1.5px solid var(--cf-n8);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.firewall-item[open] summary::before{transform:rotate(45deg)}
+.firewall-item summary b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.firewall-item summary .badge{margin-left:auto}
+.firewall-item p{font-size:13px;line-height:1.7}
+.panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto;padding:14px 16px;background:var(--cf-bg);border:1px solid var(--cf-line);border-radius:var(--r-control);color:var(--cf-n10);font:12.5px/1.75 var(--font-mono)}
+.firewall-list>.padded{padding-left:0;font-size:13px}
+.panel h3{font-size:14px;font-weight:600;color:var(--cf-text)}
+.hardware-wrap .socket small{max-width:80px}

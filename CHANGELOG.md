@@ -1,3 +1,9 @@
+# v0.5.0 — December 5, 2026
+
+A visual redesign. New type (Instrument Sans for the interface, JetBrains Mono for addresses; both bundled and OFL-licensed, so nothing loads from the internet), a refined graphite palette with a new Ember orange accent, and larger, more readable text with sentence-case labels. Green now means only "healthy" and warnings are yellow, so status never gets confused with the brand colour. The sidebar is grouped into Monitor, Router configuration, Timeline and Settings with a distinct icon per page; the header shows a status pill (demo, live, stale) instead of an avatar. The WAN tiles have sparklines, and the WAN chart has tidy axis steps, a receive area, direct line labels and a hover readout. The inventory shows icons for device types. On phones and narrow windows the sidebar becomes a slide-in menu and the topology map scales to fit. Behaviour, data, the API and the router reads are unchanged.
+
+For add-ons: two chart tokens, `--cf-series-1` and `--cf-series-2`, join the colour contract. The RX line no longer follows `--cf-accent`, so an accent theme sets these too to recolour charts. `frontend/vite.config.js` keeps bundled fonts as files, because the CSP blocks `data:` fonts.
+
 # v0.4.0 — November 22, 2026
 
 Linux support (tested on Debian 13). New shell scripts mirror the PowerShell ones: `scripts/setup.sh`, `start.sh`, `test.sh` and `connect-router.sh` (the same guided, read-only router connection). The optional `install-service.sh` and `uninstall-service.sh` run the dashboard as a systemd user service. A GitHub Actions workflow runs every test on Linux, router-gate tests included. Node.js 20.19+ is now accepted (Vite 7 needs 20.19+ or 22.12+). Shell scripts are kept with LF line endings by `.gitattributes`. See docs/LINUX-SUPPORT.md.
