@@ -1,4 +1,4 @@
-# v0.6.0 (not yet released)
+# v0.6.0 (December 7, 2026)
 
 An opt-in seam for add-ons that change router settings (docs/WRITE-SEAM.md). Core still never writes to the router, and nothing changes unless you set `allow_addon_writes` to `true` in `config.local.json` (default `false`). With it on, an add-on that declares `write_routes = True` can receive POST requests under `/api/addon/<name>/write/`. Each request needs an exact local origin, a JSON body and a token that core makes at every start (`GET /api/write-token`). Every other request is still refused as before. Add-ons also get an optional `on_router(target)` hook with the router's host and username, never the key path. `/api/addons` lists `writes` for each add-on.
 
