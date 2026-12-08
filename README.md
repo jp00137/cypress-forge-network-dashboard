@@ -34,6 +34,8 @@ Demo mode shows sample data so you can look around before connecting a router.
 - Serves only on `127.0.0.1`. Requests from other machines, other hostnames and other origins are refused, and the
   HTTP API is GET-only.
 - No passwords are stored. The collector uses its own SSH key, limited by the router to the dashboard's reads.
+- An installed add-on can only change router settings if you turn that on yourself (`allow_addon_writes`, off by
+  default). The dashboard itself never does. See [docs/WRITE-SEAM.md](docs/WRITE-SEAM.md).
 
 ## Requirements
 - An OpenWrt router you can log in to over SSH (tested on OpenWrt 25.12 on a Meraki MX64).

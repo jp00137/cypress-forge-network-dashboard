@@ -43,6 +43,9 @@ A generic add-on loader that any add-on, paid or free, can use. Proposed new fil
   - `on_event(event)`: called for every event written by `Store._event`.
   - `routes()`: returns a FastAPI `APIRouter`, mounted under `/api/addon/<name>/`.
   - `static_dir()`: optional built frontend, served at `/addon/<name>/`.
+  - `on_router(target)`: called once at startup in live mode with `{"host", "username"}` (added in 0.6.0).
+  - `write_routes = True`: lets POST routes under `/api/addon/<name>/write/` receive writes when the owner sets
+    `allow_addon_writes` (added in 0.6.0, [WRITE-SEAM.md](WRITE-SEAM.md)).
 - Hook errors are caught and logged; a broken add-on can never stop collection.
 - `GET /api/addons` lists loaded add-ons so the core UI can show a nav link per add-on.
 - Local-only middleware and TrustedHost rules apply to add-on routes too.
