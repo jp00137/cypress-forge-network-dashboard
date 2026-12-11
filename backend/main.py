@@ -177,6 +177,7 @@ def create_app(config=None, store=None, collector=collect, firewall_collector=co
             collect_ports=cfg.get('collect_ports', False),
             collect_firewall=cfg.get('collect_firewall', False),
             collect_dhcp=cfg.get('collect_dhcp', False),
+            collect_ipv6=True if demo else cfg.get('collect_ipv6', False),
             events=[] if demo else db.events(), devices=[] if demo else db.devices(),
             manual_nodes=[dict(id='upstream', name='Internet provider', kind='upstream', evidence='manual'),
                           *[dict(id=f'deco-{i}', name=f'Access point {i}', kind='ap', evidence='manual') for i in range(1, 4)]])

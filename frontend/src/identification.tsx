@@ -29,15 +29,15 @@ export function IdentificationFacts({client}:{client:{mac:string;name:string;ip:
 }
 
 export type ReviewFilter='all'|'unrecognized'|'private'|'unknown-vendor';
-type ReviewClient={mac:string;name:string;ip:string;state:string;source:string;last_seen?:number};
+type ReviewClient={mac:string;name:string;ip:string;state:string;source:string;last_seen?:number;ipv6?:string[]};
 type ReviewProfiles=Record<string,{name:string;trusted:boolean;attachment:string;notes:string;tag:string}>;
 export function reviewMatch(c:ReviewClient,profiles:ReviewProfiles,filter:ReviewFilter){
  const hint=identifyDevice(c);
  return filter==='all'||(filter==='unrecognized'&&!profiles[c.mac]?.trusted)||(filter==='private'&&hint.privateMac)||(filter==='unknown-vendor'&&!hint.privateMac&&!hint.vendor);
 }
 export function inventoryRows(clients:ReviewClient[],profiles:ReviewProfiles,mode:string,stale:boolean){
- return [['Mode','Reading status','Saved name','Observed name','IP address','MAC address','Address registrant hint','MAC classification','Recognized (owner label)','Manual attachment','Tag','Notes','Neighbor / observation state','Observation source','Last observed (UTC)'],...clients.map(c=>{
+ return [['Mode','Reading status','Saved name','Observed name','IP address','MAC address','Address registrant hint','MAC classification','Recognized (owner label)','Manual attachment','Tag','Notes','Neighbor / observation state','Observation source','Last observed (UTC)','IPv6 addresses'],...clients.map(c=>{
   const p=profiles[c.mac],hint=identifyDevice(c);
-  return [mode,stale?'Stale / retained':'Latest cached observation',p?.name||'',c.name,c.ip,c.mac,hint.vendor||'',hint.macStatus,p?.trusted?'Yes':'No',p?.attachment||'',p?.tag||'',p?.notes||'',c.state,c.source,c.last_seen?new Date(c.last_seen*1000).toISOString():''];
+  return [mode,stale?'Stale / retained':'Latest cached observation',p?.name||'',c.name,c.ip,c.mac,hint.vendor||'',hint.macStatus,p?.trusted?'Yes':'No',p?.attachment||'',p?.tag||'',p?.notes||'',c.state,c.source,c.last_seen?new Date(c.last_seen*1000).toISOString():'',(c.ipv6||[]).join(' ')];
  })];
 }

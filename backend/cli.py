@@ -12,7 +12,7 @@ from .dhcp import collect_dhcp
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['verify', 'verify-ports', 'verify-firewall', 'verify-dhcp', 'diagnose',
+    parser.add_argument('action', choices=['verify', 'verify-ports', 'verify-firewall', 'verify-dhcp', 'verify-ipv6', 'diagnose',
                                            'backup', 'router-installer', 'router-remover', 'configure', 'verify-locked'])
     parser.add_argument('--pubkey', help='public key file (router-installer/router-remover)')
     parser.add_argument('--out', help='output script path (router-installer/router-remover)')
@@ -28,7 +28,7 @@ def main():
         return verify_locked()
     if args.action == 'diagnose':
         return diagnose()
-    if args.action in ('verify', 'verify-ports', 'verify-firewall', 'verify-dhcp'):
+    if args.action in ('verify', 'verify-ports', 'verify-firewall', 'verify-dhcp', 'verify-ipv6'):
         try:
             cfg = settings()
             if args.action == 'verify-dhcp':
@@ -38,6 +38,20 @@ def main():
                 print('DHCP sections:', len(snapshot['pools']))
                 print('Static host sections in this file:', len(snapshot['reservations']))
                 print('Local DNS record sections in this file:', len(snapshot['records']))
+                print('No history was written. Configuration and polling were not changed.')
+                return 0
+            if args.action == 'verify-ipv6':
+                cfg['collect_ipv6'] = True
+                result = collect(cfg)
+                status = result['ipv6_neighbors']
+                if not status['verified']:
+                    raise RuntimeError(status['error'] or 'IPv6 neighbor read failed')
+                with_v6 = sum(1 for c in result['clients'] if c.get('ipv6'))
+                print('PASS: read-only IPv6 neighbor command and format verified.')
+                print('Devices with IPv6 neighbor entries:', with_v6)
+                for iface in result['interfaces']:
+                    for prefix in iface.get('ipv6_prefixes', []):
+                        print(f"Delegated prefix on {iface['name']}: {prefix['prefix']}")
                 print('No history was written. Configuration and polling were not changed.')
                 return 0
             if args.action == 'verify-firewall':
@@ -94,7 +108,7 @@ def configure(args):
     current = json.loads(path.read_text()) if path.exists() else {}
     if path.exists():
         (ROOT / 'config.local.json.bak').write_text(path.read_text())
-    current.update(mode='live', collect_ports=True, collect_firewall=True, collect_dhcp=True)
+    current.update(mode='live', collect_ports=True, collect_firewall=True, collect_dhcp=True, collect_ipv6=True)
     if args.host:
         current['host'] = args.host
     if args.user:
