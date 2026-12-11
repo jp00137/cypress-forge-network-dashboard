@@ -79,6 +79,9 @@ select:hover{border-color:color-mix(in oklab,var(--cf-accent) 35%,var(--cf-line-
 .device-name:hover{color:var(--cf-accent)}
 .device-name+.tag{margin-left:8px}
 .observed-time{display:block;color:var(--cf-n7);font-size:12px;margin-top:2px;font-weight:400}
+/* IPv6: one address or prefix per line; scope as a quiet suffix */
+.ipv6-line{display:block;overflow-wrap:anywhere}
+.ipv6-line small{color:var(--cf-n7);font-family:var(--font-ui);font-size:11.5px}
 .profile-facts{border-top:1px solid var(--hairline);padding-top:14px;font-size:13px}
 .restore-preview{padding:14px;border:1px solid color-mix(in oklab,var(--cf-accent) 35%,var(--cf-line));border-radius:var(--r-control);display:grid;gap:10px;background:var(--cf-accent-soft)}
 .table-scroll td{max-width:460px;white-space:normal;overflow-wrap:anywhere}

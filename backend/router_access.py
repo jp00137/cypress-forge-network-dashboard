@@ -5,7 +5,7 @@ router always accepts exactly what this version of the app asks for and
 nothing else. Run the installer once over a password SSH session.
 """
 import re
-from .collector import COMMANDS, PORT_COMMANDS, request_script
+from .collector import COMMANDS, IPV6_COMMANDS, PORT_COMMANDS, ipv6_request_script, request_script
 from .dhcp import DHCP_COMMANDS, dhcp_request_script
 from .firewall import FIREWALL_COMMANDS, firewall_request_script
 
@@ -20,6 +20,7 @@ REQUESTS = [
     ('ports', request_script(True), PORT_COMMANDS),
     ('firewall', firewall_request_script(), FIREWALL_COMMANDS),
     ('dhcp', dhcp_request_script(), DHCP_COMMANDS),
+    ('ipv6', ipv6_request_script(), IPV6_COMMANDS),
 ]
 
 

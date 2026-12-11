@@ -70,7 +70,7 @@ if ($LASTEXITCODE -ne 0) { Fail 'Settings could not be saved.' }
 Step 5 'Verify'
 $ErrorActionPreference = 'Continue'   # verification output arrives on stderr
 $failed = $false
-foreach ($check in 'verify-ports', 'verify-firewall', 'verify-dhcp', 'verify-locked') {
+foreach ($check in 'verify-ports', 'verify-firewall', 'verify-dhcp', 'verify-ipv6', 'verify-locked') {
     $out = & $py -m backend.cli $check 2>&1
     if ($LASTEXITCODE -eq 0) { Ok ($out | Select-Object -First 1) } else { Write-Host "  !!  $check : $($out -join ' ')" -ForegroundColor Red; $failed = $true }
 }

@@ -85,7 +85,7 @@ step 4 'Save dashboard settings'
 # 5. Verify reads work and nothing else does
 step 5 'Verify'
 FAILED=0
-for CHECK in verify-ports verify-firewall verify-dhcp verify-locked; do
+for CHECK in verify-ports verify-firewall verify-dhcp verify-ipv6 verify-locked; do
     if OUT=$("$PY" -m backend.cli "$CHECK" 2>&1); then
         ok "$(printf '%s\n' "$OUT" | head -n 1)"
     else
