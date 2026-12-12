@@ -37,6 +37,9 @@ Demo mode shows sample data so you can look around before connecting a router.
 - An installed add-on can only change router settings if you turn that on yourself (`allow_addon_writes`, off by
   default). The dashboard itself never does. See [docs/WRITE-SEAM.md](docs/WRITE-SEAM.md).
 
+Security model, what it trusts, and how to lock down your router (SSH and LuCI on the LAN only, no password logins):
+[docs/SECURITY.md](docs/SECURITY.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Requirements
 - An OpenWrt router you can log in to over SSH (tested on OpenWrt 25.12 on a Meraki MX64).
 - Windows 10 or 11 with PowerShell, or Linux (tested on Debian 13).
