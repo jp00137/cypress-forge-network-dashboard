@@ -10,5 +10,6 @@
   "firewall_seconds": 300,
   "collect_dhcp": false,
   "dhcp_seconds": 300,
+  "collect_ipv6": false,
   "allow_addon_writes": false
 }

@@ -34,6 +34,15 @@ def changes(before, after):
                  'Logical interface is now ' + ('up.' if b['up'] else 'down.'), 'info' if b['up'] else 'warning')
         if a.get('addresses') != b.get('addresses'):
             emit('interface_address', name, f"Addresses changed: {', '.join(a.get('addresses', [])) or 'none'} → {', '.join(b.get('addresses', [])) or 'none'}.")
+        # Only compared when both observations carry IPv6 fields (older history has none).
+        if 'ipv6_prefixes' in a and 'ipv6_prefixes' in b:
+            was = sorted(p['prefix'] for p in a['ipv6_prefixes'])
+            now = sorted(p['prefix'] for p in b['ipv6_prefixes'])
+            if was != now:
+                emit('ipv6_prefix_changed', name, f"Delegated IPv6 prefix changed: {', '.join(was) or 'none'} → {', '.join(now) or 'none'}. "
+                     'Devices get new addresses; rules or DNS records that name the old prefix may no longer match.', 'warning')
+        if 'addresses6' in a and 'addresses6' in b and sorted(a['addresses6']) != sorted(b['addresses6']):
+            emit('interface_address6', name, f"IPv6 addresses changed: {', '.join(sorted(a['addresses6'])) or 'none'} → {', '.join(sorted(b['addresses6'])) or 'none'}.")
         for key in ('rx_errors', 'tx_errors', 'rx_dropped', 'tx_dropped'):
             delta = b.get('counters', {}).get(key, 0) - a.get('counters', {}).get(key, 0)
             if delta > 0:

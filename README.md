@@ -98,7 +98,7 @@ Settings live in `config.local.json` (see `config.example.json`):
 | `host`, `username`, `identity_file` | `192.168.1.1`, `root`, empty | where and how to connect |
 | `poll_seconds` | 60 | collection interval (60 s to 15 min; failures back off up to 15 min) |
 | `retention_days` | 7 | history kept, 1–90 days |
-| `collect_ports`, `collect_firewall`, `collect_dhcp` | `false` | optional extra reads (turned on by `connect-router.ps1`) |
+| `collect_ports`, `collect_firewall`, `collect_dhcp`, `collect_ipv6` | `false` | optional extra reads (turned on by `connect-router.ps1`) |
 
 Restart the dashboard after changing settings.
 
@@ -116,9 +116,16 @@ cat /proc/net/dev
 ```
 
 The optional reads are `ubus call network.device status` (ports), `cat /etc/config/firewall` and
-`nft -j -a list ruleset` (firewall), and `cat /etc/config/dhcp` (DHCP). An observation is stored only when all reads
+`nft -j -a list ruleset` (firewall), `cat /etc/config/dhcp` (DHCP) and `ip -6 neigh show` (IPv6 neighbors, run as
+its own request so a failure there never fails the main read). An observation is stored only when all reads
 parse. A DHCP lease or a neighbor entry does not prove a device is online, and the dashboard doesn't claim it does.
 WAN rates come from byte-counter changes on the `wan` interface and need two samples.
+
+**IPv6.** IPv6 addresses, the delegated prefix (DHCPv6-PD on `wan6`) and the LAN prefix assignments come from
+`ubus call network.interface dump`, which every install already reads. IPv6 addresses per device need
+`collect_ipv6`. If you connected your router before this version, run the connect-router script once more so the
+router gate allows the IPv6 neighbor read; until then the dashboard says so and everything else keeps working.
+A change of delegated prefix is recorded as a warning event, because devices then get new addresses.
 
 ## Data and backups
 - History is stored in `data/history.sqlite3`. Treat it and any exports as private network inventory.
