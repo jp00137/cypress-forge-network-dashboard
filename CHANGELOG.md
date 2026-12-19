@@ -1,8 +1,10 @@
-# Unreleased
+# v0.7.0 (December 19, 2026)
 
 IPv6 visibility. A new IPv6 panel on Overview and Inventory shows the IPv6 upstream (`wan6`), the delegated prefix and its lifetime, the LAN prefixes (global and ULA), the router's WAN IPv6 address, and how many devices have IPv6. The interfaces table has separate IPv4 and IPv6 columns. Devices show their IPv6 addresses (global first, then ULA, then link-local) in the inventory, the details drawer, search and the CSV export (a new last column, so existing columns keep their positions). A change of delegated prefix is recorded as a warning event, and the Changes view compares prefixes and interface IPv6 addresses. The demo uses documentation prefixes (2001:db8::/32 and a ULA).
 
 Interface and prefix information comes from the interface read every install already makes. Per-device IPv6 uses one new read-only request, `ip -6 neigh show`, turned on by `collect_ipv6` (set by the connect-router scripts, which now also run `verify-ipv6`). It runs as its own request: if the router gate predates it, the dashboard says to re-run the connect-router script and all other monitoring continues. A device seen only over IPv6 is listed under its link-local address. Snapshots gain `addresses6`, `ipv6_prefixes` and `ipv6_assigned` on interfaces, `ipv6` on clients and `ipv6_neighbors` (enabled, verified, error); existing fields are unchanged.
+
+Security: a root `SECURITY.md` says how to report a problem privately, `docs/SECURITY.md` explains what the dashboard trusts and how to lock down the router (Dropbear and LuCI on the LAN only, no password logins), and Dependabot checks the Python, npm and Actions dependencies.
 
 # v0.6.0 (December 7, 2026)
 
