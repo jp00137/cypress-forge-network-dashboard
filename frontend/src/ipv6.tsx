@@ -44,7 +44,7 @@ export function IPv6Panel({data}:{data:Dashboard}){
  const neighbor=!n||!n.enabled?'Not enabled. Re-run the connect-router script once to allow the read-only IPv6 neighbor read.'
   :n.verified?`${s.withV6} of ${s.total} devices have IPv6 neighbor entries${s.withV6?`; ${s.withGlobal} with a global address`:''}.`
   :`Not verified: ${n.error||'read failed'}. Other monitoring is unaffected.`;
- return <section className="panel ipv6-panel"><div className="panel-heading"><div><h2>IPv6 <span className={`badge ${demo?'amber':s.routable?'green':'amber'}`}>{demo?'Sample':s.routable?'Prefix delegated':s.any?'Local only':'Not reported'}</span></h2><p>{demo?'Sample IPv6 using documentation prefixes':'From netifd interface status and the IPv6 neighbor table; a prefix does not prove Internet reachability'}</p></div><Globe size={19}/></div>
+ return <section className="panel ipv6-panel"><div className="panel-heading"><div><h2>IPv6 <span className={`badge ${demo?'amber':s.delegated.length?'green':'amber'}`}>{demo?'Sample':s.delegated.length?'Prefix delegated':s.routable?'WAN address only':s.any?'Local only':'Not reported'}</span></h2><p>{demo?'Sample IPv6 using documentation prefixes':'From netifd interface status and the IPv6 neighbor table; a prefix does not prove Internet reachability'}</p></div><Globe size={19}/></div>
  {!s.any&&!demo?<div className="empty">The router reported no IPv6 addresses or prefixes. Your provider may not offer IPv6, or the wan6 interface is disabled.</div>:
  <dl className="facts">
   <dt>Upstream</dt><dd>{upstream?<>{upstream.name} · {upstream.up?'Up':'Down'}{upstream.proto?` · ${upstream.proto}`:''}</>:'No IPv6 upstream interface'}</dd>
