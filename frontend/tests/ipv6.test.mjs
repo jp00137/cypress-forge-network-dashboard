@@ -32,6 +32,13 @@ test('panel shows prefix, lifetime and neighbor status',()=>{
  assert.match(html,/Prefix delegated/);assert.match(html,/2001:db8:7a1c::\/56/);assert.match(html,/valid 2 h 0 min/);
  assert.match(html,/2 of 3 devices/);assert.match(html,/ULA/);
 });
+test('a global WAN address without a delegated prefix is not shown as delegation',()=>{
+ const wanOnly=dash();wanOnly.snapshot.interfaces=[{...wan6,ipv6_prefixes:[]},{...lan,addresses6:[],ipv6_assigned:[]}];wanOnly.snapshot.clients=[];
+ const html=renderToStaticMarkup(React.createElement(IPv6Panel,{data:wanOnly}));
+ assert.doesNotMatch(html,/Prefix delegated/);assert.match(html,/badge amber">WAN address only</);assert.match(html,/2001:db8:ff00::2a7/);
+ const local=dash();local.snapshot.interfaces=[{...wan6,addresses6:[],ipv6_prefixes:[]},{...lan,addresses6:[],ipv6_assigned:['fd4e:1c2a:9b30::/64']}];
+ assert.match(renderToStaticMarkup(React.createElement(IPv6Panel,{data:local})),/Local only/);
+});
 test('panel is honest when IPv6 is absent or the read is off or refused',()=>{
  const none=dash();none.snapshot.interfaces=[{...lan,addresses6:[],ipv6_assigned:[]}];none.snapshot.clients=[];none.snapshot.ipv6_neighbors={enabled:false,verified:false,error:null};
  assert.match(renderToStaticMarkup(React.createElement(IPv6Panel,{data:none})),/reported no IPv6/);
