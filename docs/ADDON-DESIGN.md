@@ -72,7 +72,7 @@ A generic add-on loader that any add-on, paid or free, can use. Proposed new fil
     | `--cf-line-2` | stronger borders |
     | `--cf-text` | body text |
     | `--cf-muted` | secondary text |
-    | `--cf-accent` | links, focus ring, active nav (Ember orange by default); every accent tint is derived from it |
+    | `--cf-accent` | links, focus ring, active nav (light purple by default); every accent tint is derived from it |
     | `--cf-accent-2` | second signal colour (TX tiles and icons) |
     | `--cf-series-1` | first chart series (the RX line and sparkline); added in 0.5.0 |
     | `--cf-series-2` | second chart series (the TX line and sparkline); added in 0.5.0 |
@@ -85,6 +85,11 @@ A generic add-on loader that any add-on, paid or free, can use. Proposed new fil
 
   - The contract names are aliases of a 12-step neutral scale, `--cf-n0` (darkest) to `--cf-n11` (brightest). Core's
     styles use the scale directly, so a full background theme overrides `--cf-n0` to `--cf-n11`.
+  - `--cf-brand` and `--cf-on-brand` colour the sidebar brand icon only. They are not part of the contract, and an
+    accent theme should leave them alone.
+  - The block also holds light values under `:root[data-theme="light"]`, where the scale runs the other way (`--cf-n0`
+    is the light page background, `--cf-n11` the dark text). Core never sets `data-theme`, and the light values are
+    untested and not part of the contract.
   - An accent theme overrides `--cf-accent`, and optionally `--cf-accent-2`, `--cf-ok` and the chart series
     `--cf-series-1` and `--cf-series-2` (pick series steps at OKLCH lightness 0.48–0.70 so lines read on the panel). Tints follow through
     `color-mix(in oklab, …)`.

@@ -1,3 +1,9 @@
+# Unreleased
+
+New colours and tighter corners. The accent is now light purple instead of Ember orange, on neutral near-black greys. In the charts, receive is purple and transmit is orange. The sidebar emblem is white on a dark purple tile, without the glow, and no longer follows the accent colour. Panels, controls and chips have smaller corner radii. The tab icon and browser theme colour match. Behaviour, data, the API and the router reads are unchanged.
+
+For add-ons: the token names in the contract are unchanged, only their default values. An add-on that assumes the default accent is orange should be updated. The token block also holds light values under `:root[data-theme="light"]`; core never turns them on and the dashboard stays dark (docs/ADDON-DESIGN.md).
+
 # v0.7.0 (December 19, 2026)
 
 IPv6 visibility. A new IPv6 panel on Overview and Inventory shows the IPv6 upstream (`wan6`), the delegated prefix and its lifetime, the LAN prefixes (global and ULA), the router's WAN IPv6 address, and how many devices have IPv6. The interfaces table has separate IPv4 and IPv6 columns. Devices show their IPv6 addresses (global first, then ULA, then link-local) in the inventory, the details drawer, search and the CSV export (a new last column, so existing columns keep their positions). A change of delegated prefix is recorded as a warning event, and the Changes view compares prefixes and interface IPv6 addresses. The demo uses documentation prefixes (2001:db8::/32 and a ULA).
