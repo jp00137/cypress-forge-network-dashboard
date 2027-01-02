@@ -2,6 +2,8 @@
 
 New colours and tighter corners. The accent is now light purple instead of Ember orange, on neutral near-black greys. In the charts, receive is purple and transmit is orange. The sidebar emblem is white on a dark purple tile, without the glow, and no longer follows the accent colour. Panels, controls and chips have smaller corner radii. Topology links to access points are curved. The tab icon and browser theme colour match. Behaviour, data, the API and the router reads are unchanged.
 
+The topology shows WAN traffic moving on the internet line, based on the latest average. Clicking the client group shows devices by type; Inventory is linked below it.
+
 For add-ons: the token names in the contract are unchanged, only their default values. An add-on that assumes the default accent is orange should be updated. The token block also holds light values under `:root[data-theme="light"]`; core never turns them on and the dashboard stays dark (docs/ADDON-DESIGN.md).
 
 # v0.7.0 (December 19, 2026)
