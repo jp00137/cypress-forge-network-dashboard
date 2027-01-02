@@ -1,5 +1,9 @@
 import {vendorRegistry} from './vendorRegistry';
 
+// Whole words only, so 'nas' does not match Nashville. Digits and separators end a word: TV2, office_pc.
+const word=(words:string)=>new RegExp(`(^|[^a-z])(${words})([^a-z]|$)`,'i');
+const tvWords=word('tv|chromecast'),phoneWords=word('phone|mobile|tablet'),computerWords=word('workstation|pc|imac|chromebook'),printerWords=word('print'),cameraWords=word('cam'),iotWords=word('speaker|echo|thermostat|smart.?plug|smart.?bulb'),serverWords=word('server|nas|diskstation');
+
 export function identifyDevice(client:{mac:string;name:string;ip:string}){
  const mac=client.mac.toUpperCase().replaceAll('-',':');
  const valid=/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac);
@@ -13,12 +17,13 @@ export function identifyDevice(client:{mac:string;name:string;ip:string}){
  const friendlyName=meaningful?hostname.replace(/-s-(?=[A-Z])/g,"'s ").replace(/[_-]+/g,' ').replace(/\s+/g,' ').slice(0,80):null;
  let icon:string|null=null;
  if(meaningful){
-  if(/roku|hisense|smart.?tv|television/i.test(hostname))icon='tv';
-  else if(/galaxy|iphone|ipad|android|pixel|fold|tab[-_ ]/i.test(hostname))icon='phone';
-  else if(/desktop|laptop|macbook|thinkpad|surface/i.test(hostname))icon='computer';
-  else if(/printer|epson|brother|laserjet|officejet/i.test(hostname))icon='printer';
-  else if(/camera|doorbell/i.test(hostname))icon='camera';
-  else if(/^wiz[_-]|shelly|tasmota|esphome/i.test(hostname))icon='iot';
+  if(/roku|hisense|smart.?tv|television/i.test(hostname)||tvWords.test(hostname))icon='tv';
+  else if(/galaxy|iphone|ipad|android|pixel|fold|tab[-_ ]/i.test(hostname)||phoneWords.test(hostname))icon='phone';
+  else if(/desktop|laptop|macbook|thinkpad|surface/i.test(hostname)||computerWords.test(hostname))icon='computer';
+  else if(/printer|epson|brother|laserjet|officejet/i.test(hostname)||printerWords.test(hostname))icon='printer';
+  else if(/camera|doorbell/i.test(hostname)||cameraWords.test(hostname))icon='camera';
+  else if(/^wiz[_-]|shelly|tasmota|esphome/i.test(hostname)||iotWords.test(hostname))icon='iot';
+  else if(serverWords.test(hostname))icon='server';
  }
  return {vendor,privateMac,valid:usable,friendlyName,icon,macStatus:!usable?'Invalid or non-device MAC':privateMac?'Private / locally administered MAC':'Globally administered MAC'};
 }
