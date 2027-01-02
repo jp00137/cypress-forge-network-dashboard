@@ -53,8 +53,15 @@ test('hostname hints do not modify profiles, observations or recognition',()=>{
  const hint=identifyDevice(c);assert.equal(hint.friendlyName,"Sam's Tab S9 FE");assert.equal(hint.icon,'phone');
  assert.deepEqual(c,original);assert.deepEqual(p,saved);
  assert.equal(identifyDevice({...c,name:c.ip}).friendlyName,null);
- assert.equal(identifyDevice({...c,name:'Workstation'}).icon,null);
  assert.ok(renderToStaticMarkup(React.createElement(IdentificationFacts,{client:c})).includes('Lookup skipped'));
+});
+test('hostname words suggest a category only as whole words',()=>{
+ const icon=name=>identifyDevice({mac:'ce:00:00:00:00:85',name,ip:'192.168.1.50'}).icon;
+ const expected={tv:['Living room TV','TV2','bedroom_tv','Chromecast','Android-TV','58HisenseRokuTV'],phone:['Mobile device','Tablet','Kitchen-Tablet','Work-Phone','iPhone-12','Galaxy-S24'],
+  computer:['Workstation','Office-PC','PC1','iMac','Chromebook','DESKTOP-4F2K','LAPTOP-9Q1'],server:['media-server','NAS','home_nas','DiskStation'],
+  camera:['Front-Cam','cam2','Driveway camera'],iot:['Smart speaker','Echo-Dot','Thermostat','smart-plug-3','wiz_ab12cd'],printer:['Print-Server-Brother','HP-LaserJet']};
+ for(const [type,names] of Object.entries(expected))for(const name of names)assert.equal(icon(name),type,name);
+ for(const name of ['Home office','Titan','lwip0','Nashville','Campbell','Camille','automobile','upcoming','gramophone','observer','tvar','echoes','unknown','192.168.1.50'])assert.equal(icon(name),null,name);
 });
 
 import {reviewMatch,inventoryRows} from '../.test-build/identification.mjs';
