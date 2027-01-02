@@ -1,4 +1,4 @@
-# Unreleased
+# v0.8.0 (January 1, 2027)
 
 New colours and tighter corners. The accent is now light purple instead of Ember orange, on neutral near-black greys. In the charts, receive is purple and transmit is orange. The sidebar emblem is white on a dark purple tile, without the glow, and no longer follows the accent colour. Panels, controls and chips have smaller corner radii. Topology links to access points are curved. The tab icon and browser theme colour match. Data, the API and the router reads are unchanged.
 
