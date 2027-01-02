@@ -4,7 +4,7 @@ New colours and tighter corners. The accent is now light purple instead of Ember
 
 The topology shows WAN traffic moving on the internet line, based on the latest average. Clicking the client group shows devices by type; Inventory is linked below it.
 
-More device names are recognised when suggesting a type, such as TV, tablet, workstation, NAS and speaker.
+More device names are recognised when suggesting a type, such as TV, tablet, workstation, NAS and speaker. Each device listed under a client type has a menu to set its type, saved in this browser.
 
 For add-ons: the token names in the contract are unchanged, only their default values. An add-on that assumes the default accent is orange should be updated. The token block also holds light values under `:root[data-theme="light"]`; core never turns them on and the dashboard stays dark (docs/ADDON-DESIGN.md).
 

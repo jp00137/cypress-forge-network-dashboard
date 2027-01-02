@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useRef} from 'react';
 import {identifyDevice} from './identification';
 
 type Lane={width:number;seconds:number};
@@ -29,6 +29,18 @@ export function clientGroups<C extends {mac:string;name:string;ip:string}>(clien
   return TYPES.some(([key])=>key===type)?type:'device';
  };
  return TYPES.map(([type,label])=>({type,label,clients:clients.filter(c=>typeOf(c)===type)})).filter(g=>g.clients.length);
+}
+
+/** The devices of one type, each with a menu to set its type. A device stays listed after a change, until the list is
+ * closed (give it a key per type), so a wrong pick is easy to fix and keyboard focus is not lost. */
+export function TypedClients<C extends {id:string;mac:string;name:string;ip:string}>({type,clients,profiles,nameOf,onOpen,onType}:{type:string;clients:C[];profiles:Record<string,{icon?:string}>;nameOf:(c:C)=>string;onOpen:(c:C)=>void;onType:(c:C,type:string)=>void}){
+ const listed=useRef(new Set<string>());
+ for(const c of clientGroups(clients,profiles).find(g=>g.type===type)?.clients||[])listed.current.add(c.mac);
+ return <ul className="typed-clients">{clients.filter(c=>listed.current.has(c.mac)).map(c=>{
+  const hint=identifyDevice(c),name=nameOf(c),saved=profiles[c.mac]?.icon||'device',suggested=TYPES.find(([key])=>key===hint.icon)?.[1];
+  const maker=hint.vendor||(hint.privateMac?'Private address':'Maker unknown');
+  return <li key={c.id}><button onClick={()=>onOpen(c)}>{name}<small>{name===c.ip?maker:`${c.ip} · ${maker}`}</small></button><select aria-label={`Type for ${name}`} value={TYPES.some(([key])=>key===saved)?saved:'device'} onChange={e=>onType(c,e.target.value)}><option value="device">{suggested?`Suggested: ${suggested}`:saved==='device'?'Choose type…':'Not sorted'}</option>{TYPES.filter(([key])=>key!=='device').map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></li>;
+ })}</ul>;
 }
 
 /** The row of device types under the client group, joined to it by inferred (dotted) lines. */

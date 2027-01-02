@@ -219,8 +219,12 @@ h3{letter-spacing:-.1px}
 .client-type>span{font-size:13px;font-weight:600;line-height:1.25;min-width:0}
 .client-type small{display:block;margin-top:2px;font-weight:400;color:var(--cf-muted);white-space:nowrap}
 .type-devices{padding:14px 20px;border-bottom:1px solid var(--hairline);font-size:13px;color:var(--cf-n9)}
-.type-devices>div{display:flex;flex-wrap:wrap;gap:8px}
-.type-devices .button{padding:5px 11px}
+.typed-clients{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.typed-clients li{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 8px 7px 12px;background:var(--cf-panel-2);border:1px solid var(--cf-line);border-radius:var(--r-control)}
+.typed-clients button{flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;font-weight:550;color:var(--cf-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typed-clients button:hover{color:var(--cf-accent)}
+.typed-clients small{display:block;font-weight:400;color:var(--cf-muted);overflow:hidden;text-overflow:ellipsis}
+.typed-clients select{flex:none;width:150px;padding:6px 8px;background:var(--cf-bg);border:1px solid var(--cf-line-2);border-radius:var(--r-control);color:var(--cf-text);font-size:12.5px}
 .type-devices p{margin:10px 0 0;font-size:12.5px}
 .type-devices p button{border:0;background:none;padding:0;color:var(--cf-accent);text-decoration:underline;text-underline-offset:2px}
 .client-icons{display:flex;color:var(--cf-n8)}
