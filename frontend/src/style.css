@@ -1,18 +1,28 @@
 /* cf-tokens: core colour tokens. The only literal colours in core's stylesheets; documented in docs/ADDON-DESIGN.md. */
 :root{
   /* Neutral graphite scale, darkest to lightest. */
-  --cf-n0:#090d12;--cf-n1:#0e141b;--cf-n2:#141b24;--cf-n3:#1c2530;--cf-n4:#27323f;--cf-n5:#3b4757;
-  --cf-n6:#5a6778;--cf-n7:#738091;--cf-n8:#8e9aaa;--cf-n9:#aab4c1;--cf-n10:#ccd3dc;--cf-n11:#e8edf2;
+  --cf-n0:#0a0a0c;--cf-n1:#111114;--cf-n2:#17171c;--cf-n3:#222228;--cf-n4:#2e2e36;--cf-n5:#44444e;
+  --cf-n6:#62626e;--cf-n7:#7f7f8b;--cf-n8:#9999a4;--cf-n9:#b3b3bc;--cf-n10:#d2d2d8;--cf-n11:#ededf0;
   --cf-shadow:#000;
-  /* Signal colours: Ember is the brand accent; ok, warn and bad are reserved for status. */
-  --cf-accent:#ff9152;--cf-ok:#5fd49a;--cf-accent-2:#8fb0ff;--cf-warn:#f2d36b;--cf-bad:#f3949f;
+  /* Signal colours: ok, warn and bad are reserved for status. */
+  --cf-accent:#b9a3e3;--cf-ok:#34d399;--cf-accent-2:#e8935a;--cf-warn:#fbbf24;--cf-bad:#f87171;
+  /* Brand mark only; the same in every theme. */
+  --cf-brand:#461d7c;--cf-on-brand:#fff;
   --cf-accent-soft:color-mix(in oklab,var(--cf-accent) 16%,var(--cf-n1));
   --cf-on-accent:color-mix(in oklab,var(--cf-accent) 10%,var(--cf-n0));
   /* Roles (the add-on contract). */
   --cf-bg:var(--cf-n0);--cf-panel:var(--cf-n1);--cf-panel-2:var(--cf-n2);--cf-line:var(--cf-n3);--cf-line-2:var(--cf-n4);
   --cf-muted:var(--cf-n8);--cf-text:var(--cf-n11);
   /* Chart series: the accent hues stepped into the chart lightness band, checked for colour-blind separation on --cf-panel. */
-  --cf-series-1:#d9773a;--cf-series-2:#5f8fd6
+  --cf-series-1:#9a7be0;--cf-series-2:#d9773a
+}
+/* Light values: used only when something sets data-theme="light" on <html>; core never does. The scale runs background to text. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --cf-n0:#f4f3f6;--cf-n1:#ffffff;--cf-n2:#efedf2;--cf-n3:#e3e0e8;--cf-n4:#d0ccd8;--cf-n5:#aeaab8;
+  --cf-n6:#8b8796;--cf-n7:#6b6777;--cf-n8:#5b5767;--cf-n9:#474353;--cf-n10:#2e2b37;--cf-n11:#17161b;
+  --cf-accent:#461d7c;--cf-ok:#0b7a53;--cf-accent-2:#a84b12;--cf-warn:#855600;--cf-bad:#b92c2c;
+  --cf-series-1:#6a3fb5;--cf-series-2:#c25e1f
 }
 /* end cf-tokens */
 
@@ -20,7 +30,7 @@
 :root{
   --font-ui:'Instrument Sans Variable','Segoe UI',system-ui,sans-serif;
   --font-mono:'JetBrains Mono Variable',Consolas,ui-monospace,monospace;
-  --r-panel:14px;--r-control:9px;--r-chip:6px;
+  --r-panel:8px;--r-control:6px;--r-chip:4px;
   --side-w:248px;
   --hairline:color-mix(in oklab,var(--cf-line) 80%,var(--cf-bg));
   --lift:inset 0 1px 0 color-mix(in oklab,var(--cf-text) 5%,transparent);
@@ -45,7 +55,7 @@ small{font-size:12px}
 .app{display:flex;min-height:100vh}
 .sidebar{width:var(--side-w);background:var(--cf-panel);border-right:1px solid var(--hairline);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:22px 14px 18px;z-index:20;overflow-y:auto}
 .brand{display:flex;gap:12px;align-items:center;padding:2px 8px 22px}
-.brand-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;color:var(--cf-on-accent);background:var(--cf-accent);box-shadow:0 0 0 1px color-mix(in oklab,var(--cf-accent) 60%,var(--cf-bg)),0 6px 18px color-mix(in oklab,var(--cf-accent) 22%,transparent)}
+.brand-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;color:var(--cf-on-brand);background:var(--cf-brand)}
 .brand-icon svg{width:21px;height:21px}
 .brand>span{font-size:14px;font-weight:650;letter-spacing:-.25px;line-height:1.15;white-space:nowrap}
 .brand>span>span{display:block;font-size:12px;font-weight:450;letter-spacing:0;color:var(--cf-muted);margin-top:2px}

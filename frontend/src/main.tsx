@@ -67,7 +67,7 @@ function App(){
  const deviceName=(c:Client)=>prefs.profiles[c.mac]?.name||c.name;
  const manualName=(id:string,fallback:string)=>prefs.manual[id]?.name||fallback;
  function openClient(c:Client){setSelection({name:deviceName(c),kind:'Client',evidence:c.evidence,detail:`${c.source}. Last recorded state: ${c.state}. MAC: ${c.mac}. AP association is unknown.`,ip:c.ip,mac:c.mac,client:c})}
- function manualPath(i:number){const parent=prefs.manual[`deco-${i}`]?.parent||'router';const x=i*300-150;if(parent==='unknown')return '';if(parent==='router')return `M450 209 V248 H${x} V285`;const px=Number(parent.slice(-1))*300-150;return `M${px} 339 V351 H${x} V339`}
+ function manualPath(i:number){const parent=prefs.manual[`deco-${i}`]?.parent||'router';const x=i*300-150;if(parent==='unknown')return '';if(parent==='router')return `M450 209 C450 247 ${x} 247 ${x} 285`;const px=Number(parent.slice(-1))*300-150;return `M${px} 339 C${px} 355 ${x} 355 ${x} 339`}
  const metric = (title:string,value:React.ReactNode,caption:string,icon:React.ReactNode,color='mint',spark?:React.ReactNode)=><div className="metric"><div className="metric-label">{title}<span className={color}>{icon}</span></div><strong>{value}</strong><small>{caption}</small>{spark}</div>;
  const unit=(n:number|null|undefined,u:string)=>n==null?'—':<>{format(n)}<span className="unit">{u}</span></>;
  const rxSeries=demo?SAMPLE_RX:(data?.history||[]).slice(-40).map(s=>s.rx_mbps), txSeries=demo?SAMPLE_TX:(data?.history||[]).slice(-40).map(s=>s.tx_mbps);
