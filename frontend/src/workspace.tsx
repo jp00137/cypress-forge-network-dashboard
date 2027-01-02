@@ -33,6 +33,12 @@ export function restore(raw:unknown,mode:string):Preferences{
  if(!Array.isArray(source.filters)||source.filters.length>20)throw Error('Invalid saved filters.');out.filters=source.filters.map(f=>text(f,200));
  const a=source.alerts;if(!a||!Number.isInteger(a.memory)||a.memory<1||a.memory>100||!Number.isInteger(a.failures)||a.failures<1||a.failures>20)throw Error('Invalid alert thresholds.');out.alerts={enabled:a.enabled===true,newDevices:a.newDevices===true,memory:a.memory,failures:a.failures};return out
 }
+/** Saves only the type of one device; 'device' goes back to the name hint. Unknown types change nothing. */
+export function setDeviceType(prefs:Preferences,mac:string,icon:string):Preferences{
+ if(!Object.hasOwn(icons,icon))return prefs;
+ const profile=prefs.profiles[mac]||{name:'',icon:'device',notes:'',tag:'',trusted:false,attachment:''};
+ return {...prefs,profiles:{...prefs.profiles,[mac]:{...profile,icon}}};
+}
 export function useWorkspace(mode:string){
  const [prefs,setPrefs]=useState<Preferences>(()=>read(mode)),[notice,setNotice]=useState('');
  useEffect(()=>{setPrefs(read(mode));setNotice('')},[mode]);
